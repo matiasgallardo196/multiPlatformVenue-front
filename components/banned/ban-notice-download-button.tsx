@@ -11,9 +11,21 @@ interface BanNoticeDownloadButtonProps {
   banId: string;
   noticeFileId?: string | null;
   className?: string;
+  /** "compact" para listas; "default" para encabezados de página */
+  variant?: "compact" | "default";
 }
 
-export function BanNoticeDownloadButton({ banId, noticeFileId, className }: BanNoticeDownloadButtonProps) {
+export function BanNoticeDownloadButton({
+  banId,
+  noticeFileId,
+  className,
+  variant = "compact",
+}: BanNoticeDownloadButtonProps) {
+  const compact = variant === "compact";
+  const label = compact ? "Notice" : "Download barring notice";
+  const buttonSize = compact ? "sm" : "default";
+  const buttonClass = compact ? "h-7 px-2" : "";
+  const iconClass = compact ? "h-3.5 w-3.5" : "h-4 w-4";
   const [downloading, setDownloading] = useState(false);
   const { toast } = useToast();
 
@@ -23,9 +35,9 @@ export function BanNoticeDownloadButton({ banId, noticeFileId, className }: BanN
         <TooltipTrigger asChild>
           {/* span para que el tooltip funcione con el botón deshabilitado */}
           <span tabIndex={0} className={className}>
-            <Button size="sm" variant="outline" disabled className="h-7 px-2">
-              <FileDown className="h-3.5 w-3.5" />
-              <span className="sr-only sm:not-sr-only sm:ml-1">Notice</span>
+            <Button size={buttonSize} variant="outline" disabled className={buttonClass}>
+              <FileDown className={iconClass} />
+              <span className="sr-only sm:not-sr-only sm:ml-1">{label}</span>
             </Button>
           </span>
         </TooltipTrigger>
@@ -51,15 +63,15 @@ export function BanNoticeDownloadButton({ banId, noticeFileId, className }: BanN
 
   return (
     <Button
-      size="sm"
+      size={buttonSize}
       variant="outline"
-      className={`h-7 px-2 cursor-pointer ${className ?? ""}`}
+      className={`${buttonClass} cursor-pointer ${className ?? ""}`}
       onClick={handleClick}
       disabled={downloading}
       aria-label="Download barring notice"
     >
-      {downloading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5" />}
-      <span className="sr-only sm:not-sr-only sm:ml-1">Notice</span>
+      {downloading ? <Loader2 className={`${iconClass} animate-spin`} /> : <FileDown className={iconClass} />}
+      <span className="sr-only sm:not-sr-only sm:ml-1">{label}</span>
     </Button>
   );
 }
