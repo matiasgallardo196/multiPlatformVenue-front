@@ -222,3 +222,49 @@ export const api = {
       ...options,
     }),
 };
+
+/**
+ * Descarga el barring notice (PDF) de un ban. El back lo obtiene de Drive vía n8n
+ * y valida los mismos permisos que para ver el ban.
+ */
+export async function downloadBanNotice(banId: string): Promise<void> {
+  const supabase = createClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session?.access_token) {
+    throw new ApiError(401, "No active session");
+  }
+
+  const response = await fetch(`${API_BASE_URL}/banneds/${banId}/notice`, {
+    headers: {
+      Accept: "application/pdf",
+      Authorization: `Bearer ${session.access_token}`,
+    },
+  });
+
+  if (!response.ok) {
+    let message = response.statusText;
+    try {
+      const parsed = await response.json();
+      message = parsed?.message || message;
+    } catch {
+      // cuerpo no JSON
+    }
+    throw new ApiError(response.status, String(message));
+  }
+
+  const blob = await response.blob();
+  const disposition = response.headers.get("content-disposition") || "";
+  const match = disposition.match(/filename="([^"]+)"/);
+  const fileName = match?.[1] || `barring-notice-${banId}.pdf`;
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}

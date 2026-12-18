@@ -101,6 +101,8 @@ export interface Banned {
   requiresApproval: boolean;
   violationsCount?: number;
   violationDates?: string[];
+  noticeFileId?: string | null;
+  noticeGeneratedAt?: string | null;
   person?: Person;
   bannedPlaces?: BannedPlace[];
 }
