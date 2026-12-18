@@ -31,6 +31,7 @@ import { useRouter } from "next/navigation";
 import { PersonEditDialog } from "@/components/person/person-edit-dialog";
 import { BannedCreateDialog } from "@/components/banned/banned-create-dialog";
 import { BannedEditDialog } from "@/components/banned/banned-edit-dialog";
+import { BanNoticeDownloadButton } from "@/components/banned/ban-notice-download-button";
 import { useMemo, useState } from "react";
 import {
   AlertDialog,
@@ -315,16 +316,19 @@ export default function PersonDetailPage() {
             {bans && bans.length > 0 && (
               <ul className="space-y-2">
                 {bans.slice(0, 5).map((b: any) => (
-                  <li key={b.id} className="text-sm break-words">
-                    <Link className="underline break-all" href={`/banneds/${b.id}`}>
-                      Ban #{typeof b.incidentNumber === "number" ? b.incidentNumber : b.id.slice(-8)}
-                    </Link>
-                    {b.bannedPlaces?.length ? (
-                      <span className="text-muted-foreground">
-                        {" "}
-                        · {b.bannedPlaces.length} place(s)
-                      </span>
-                    ) : null}
+                  <li key={b.id} className="text-sm break-words flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <Link className="underline break-all" href={`/banneds/${b.id}`}>
+                        Ban #{typeof b.incidentNumber === "number" ? b.incidentNumber : b.id.slice(-8)}
+                      </Link>
+                      {b.bannedPlaces?.length ? (
+                        <span className="text-muted-foreground">
+                          {" "}
+                          · {b.bannedPlaces.length} place(s)
+                        </span>
+                      ) : null}
+                    </div>
+                    <BanNoticeDownloadButton banId={b.id} noticeFileId={b.noticeFileId} className="shrink-0" />
                   </li>
                 ))}
               </ul>
