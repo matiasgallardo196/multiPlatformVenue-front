@@ -37,6 +37,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { BannedEditDialog } from "@/components/banned/banned-edit-dialog";
+import { BanNoticeDownloadButton } from "@/components/banned/ban-notice-download-button";
 import { useToast } from "@/hooks/use-toast";
 import {
   AlertDialog,
@@ -170,6 +171,7 @@ export default function BannedDetailPage() {
         title="Banned Person Details"
         description={`Details for ${personName}`}
       >
+        <BanNoticeDownloadButton banId={banned.id} noticeFileId={banned.noticeFileId} variant="default" />
         <Button variant="outline" asChild>
           <Link href="/banneds">
             <ArrowLeft className="mr-2 h-4 w-4" />
