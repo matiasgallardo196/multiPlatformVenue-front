@@ -44,7 +44,7 @@ export function UserPhoneDialog({ user, onClose }: UserPhoneDialogProps) {
   });
 
   return (
-    <Dialog open={!!user} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={!!user} onOpenChange={(open) => !open && !mutation.isPending && onClose()}>
       <DialogContent className="max-w-[calc(100%-2rem)] sm:max-w-md">
         <form
           className="space-y-4"
