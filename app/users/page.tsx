@@ -7,9 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Mail, Trash2, Loader2 } from "lucide-react";
+import { Plus, Mail, Phone, Trash2, Loader2 } from "lucide-react";
 import { UserInviteDialog } from "@/components/user/user-invite-dialog";
 import { UserCreateDialog } from "@/components/user/user-create-dialog";
+import { UserPhoneDialog } from "@/components/user/user-phone-dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -32,6 +33,8 @@ type User = {
   email: string;
   role: string;
   supabaseUserId: string | null;
+  phone?: string | null;
+  telegramLinked?: boolean;
 };
 
 export default function UsersPage() {
@@ -39,8 +42,9 @@ export default function UsersPage() {
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
+  const [phoneUser, setPhoneUser] = useState<User | null>(null);
   const queryClient = useQueryClient();
-  const { isHeadManager } = useAuth();
+  const { isAdmin, user: currentUser } = useAuth();
 
   // Fetch users list
   const { data: users, isLoading } = useQuery<User[]>({
@@ -74,6 +78,38 @@ export default function UsersPage() {
 
   const confirmDelete = () => {
     if (userToDelete) deleteMutation.mutate(userToDelete.id);
+  };
+
+  // Same rule as the API: a head manager edits their own phone, managers and staff
+  const canEditPhone = (user: User) =>
+    isAdmin ||
+    user.role === "manager" ||
+    user.role === "staff" ||
+    user.id === currentUser?.userId;
+
+  const renderPhone = (user: User) => {
+    const label = user.phone || "Not set";
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        {canEditPhone(user) ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 gap-2 px-2 font-normal"
+            aria-label={`Edit phone of ${user.userName}`}
+            onClick={() => setPhoneUser(user)}
+          >
+            <Phone className="h-3.5 w-3.5" />
+            <span className={user.phone ? "" : "text-muted-foreground"}>{label}</span>
+          </Button>
+        ) : (
+          <span className="px-2 text-sm text-muted-foreground">{label}</span>
+        )}
+        {user.telegramLinked && (
+          <Badge variant="secondary" className="text-xs">Telegram linked</Badge>
+        )}
+      </div>
+    );
   };
 
   const getRoleBadge = (role: string) => {
@@ -154,6 +190,7 @@ export default function UsersPage() {
                               <Badge variant="secondary" className="text-xs">Pending</Badge>
                             )}
                           </div>
+                          {renderPhone(user)}
                         </div>
                       </Card>
                     ))
@@ -171,6 +208,7 @@ export default function UsersPage() {
                       <TableRow>
                         <TableHead className="text-sm">User</TableHead>
                         <TableHead className="text-sm">Email</TableHead>
+                        <TableHead className="text-sm">Phone</TableHead>
                         <TableHead className="text-sm">Role</TableHead>
                         <TableHead className="text-sm">Status</TableHead>
                         <TableHead className="text-right text-sm">Actions</TableHead>
@@ -181,6 +219,7 @@ export default function UsersPage() {
                         <TableRow key={user.id}>
                           <TableCell className="font-medium text-sm break-words">{user.userName}</TableCell>
                           <TableCell className="text-sm break-words">{user.email || "N/A"}</TableCell>
+                          <TableCell className="text-sm">{renderPhone(user)}</TableCell>
                           <TableCell>
                             <Badge variant={getRoleBadge(user.role)} className="text-xs">{user.role}</Badge>
                           </TableCell>
@@ -205,7 +244,7 @@ export default function UsersPage() {
                       ))}
                       {!users || users.length === 0 ? (
                         <TableRow>
-                          <TableCell colSpan={5} className="text-center text-muted-foreground text-sm py-8">
+                          <TableCell colSpan={6} className="text-center text-muted-foreground text-sm py-8">
                             No users registered
                           </TableCell>
                         </TableRow>
@@ -218,6 +257,7 @@ export default function UsersPage() {
 
             {/* Dialogs */}
             <UserInviteDialog open={inviteDialogOpen} onOpenChange={setInviteDialogOpen} />
+            <UserPhoneDialog user={phoneUser} onClose={() => setPhoneUser(null)} />
             <UserCreateDialog open={createDialogOpen} onOpenChange={setCreateDialogOpen} />
 
             <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
